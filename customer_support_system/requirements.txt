@@ -1,0 +1,18 @@
+# Agents
+crewai>=0.80
+# RAG (Agent 1)
+langchain-community>=0.3
+langchain-openai>=0.2
+langchain-text-splitters>=0.3
+faiss-cpu>=1.8
+# Web research (Agent 2)
+requests>=2.31
+beautifulsoup4>=4.12
+# Sheet logging (Agent 3)
+openpyxl>=3.1
+gspread>=6.0
+# App / config
+streamlit>=1.35
+python-dotenv>=1.0
+# Tests
+pytest>=8.0

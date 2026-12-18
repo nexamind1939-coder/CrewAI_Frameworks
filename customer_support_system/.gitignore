@@ -1,0 +1,6 @@
+.env
+service_account.json
+vector_store/
+support_log.xlsx
+__pycache__/
+.pytest_cache/
