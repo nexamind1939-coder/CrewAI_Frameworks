@@ -21,6 +21,15 @@ from web_tools import WebToolError, format_search_results, scrape_page, search_w
 log = logging.getLogger(__name__)
 
 
+def _make_crew(agent: Agent, task: Task) -> Crew:
+    """A single-agent crew. tracing=False stops CrewAI from pausing every run on an
+    interactive "View trace? [y/N]" prompt (which blocks servers like Streamlit for
+    20s) and from uploading run traces to CrewAI's cloud."""
+    return Crew(
+        agents=[agent], tasks=[task], process=Process.sequential, verbose=False, tracing=False
+    )
+
+
 class CrewAgentRunner:
     """Builds the agents once and runs each one as its own single-task crew.
 
@@ -208,7 +217,7 @@ class CrewAgentRunner:
             expected_output="Confirmation message returned by update_support_sheet.",
             agent=agent,
         )
-        Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False).kickoff(
+        _make_crew(agent, task).kickoff(
             inputs={
                 "query": ticket.query,
                 "response": ticket.response,
@@ -221,8 +230,7 @@ class CrewAgentRunner:
 
     @staticmethod
     def _run(agent: Agent, task: Task, query: str) -> AgentAnswer:
-        crew = Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
-        result = crew.kickoff(inputs={"query": query})
+        result = _make_crew(agent, task).kickoff(inputs={"query": query})
         if isinstance(result.pydantic, AgentAnswer):
             return result.pydantic
         # Structured output failed to parse: treat as "not found" rather than guessing.
